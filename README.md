@@ -232,16 +232,6 @@ Set `TRAIN_DATASET_FILTER = 'highD'` or `'exiD'` near the top of either trainer 
 
 Random seeds are fixed at 42 across Python's `random`, NumPy, and PyTorch (CPU + CUDA) in every script. The track-grouped split uses the same seed in `train_test_split`, so reruns of the pipeline produce identical splits.
 
-## Known limitations
-
-A few things to be aware of when interpreting results:
-
-- **Per-dataset test sets may include borrowed samples.** When one source dataset's test split lacks a scenario class, samples of that class are borrowed from the other source's test split. This means `test_dataset_highD.pt` can contain exiD samples and vice versa. Per-dataset metrics are not strictly per-dataset.
-- **GPU batch size overrides the per-model setting.** When CUDA is available, `BATCH_SIZE` is unconditionally set to 512 in both trainer scripts, overriding the per-model hyperparameter dict. Variants configured with smaller batch sizes do not actually train with those batch sizes on GPU.
-- **The exiD longitudinal target uses world-frame x-displacement with `abs()`.** For road segments aligned with the world x-axis this works; for other orientations it introduces a road-frame projection error. The lateral target is correctly derived from the road-aligned `mv_latPos`.
-- **Baseline vs GAT differences beyond the encoder.** The two models also differ in the static MLP (dropout in GAT, none in baseline), decoder layer count, presence of `ctx_norm` in the trajectory decoder, model selection criterion (total loss vs trajectory loss), LR scheduler patience, and use of bfloat16 mixed precision (GAT only). These are minor but should be considered when attributing performance differences to the GAT layer.
-- **`PRED_SECONDS = 3` in `preprocessing_pipeline.py` is unused.** It is leftover from an earlier fixed-horizon version. The actual prediction length is determined dynamically per dataset (see "Pipeline" step 5 and the table above). Trainers read the real value from `model_config.json`.
-
 ## Conventions
 
 - **Frame rate:** 25 Hz throughout.
